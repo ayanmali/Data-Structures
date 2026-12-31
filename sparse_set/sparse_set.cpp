@@ -27,6 +27,15 @@ struct SparseSet<size_t, U> {
 		n = 0;
 	}
 
+	void erase(size_t k) {
+		if (n < 1) return;
+		size_t end = dense[n-1];
+		size_t i = sparse[k];
+		dense[sparse[k]] = end;
+		sparse[end] = i;
+		--n;
+	}
+
 	void print_dense() {
 		for (auto x : dense) {
 			std::cout << x << ", ";
@@ -82,6 +91,17 @@ struct SparseSet {
 
 	void clear() {
 		n = 0;
+	}
+
+	void erase(size_t k) {
+		if (n < 1) return;
+		size_t dense_end = dense[n-1];
+		K& data_end = data[n-1];
+		size_t i = sparse[k];
+		dense[sparse[k]] = dense_end;
+		data[sparse[k]] = data_end;
+		sparse[dense_end] = i;
+		--n;
 	}
 
 	void print_dense() {

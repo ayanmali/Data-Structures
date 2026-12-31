@@ -33,6 +33,15 @@ struct SparseSetVec<size_t> {
 		n = 0;
 	}
 
+	void erase(size_t k) {
+		if (n < 1 || !contains(k)) return;
+		size_t end = dense[n-1];
+		size_t i = sparse[k];
+		dense[sparse[k]] = end;
+		sparse[end] = i;
+		--n;
+	}
+
 	void print_dense() {
 		for (const auto x : dense) {
 			std::cout << x << ", ";
@@ -102,6 +111,17 @@ struct SparseSetVec {
 		n = 0;
 	}
 
+	void erase(size_t k, const K& key) {
+		if (n < 1 || !contains(k, key)) return;
+		size_t dense_end = dense[n-1];
+		K& data_end = data[n-1];
+		size_t i = sparse[k];
+		dense[sparse[k]] = dense_end;
+		data[sparse[k]] = data_end;
+		sparse[dense_end] = i;
+		--n;
+	}
+
 	void print_dense() {
 		for (const auto x : dense) {
 			std::cout << x << ", ";
@@ -124,9 +144,8 @@ struct SparseSetVec {
 	}
 };
 
-// Tests
-int main() {
-	std::cout << "Testing sparse set\n";
+void test1() {
+	std::cout << "Test 1 \n";
 	SparseSetVec<std::string> s{};
 
 	s.insert(1, "hello");
@@ -157,6 +176,32 @@ int main() {
 	assert(s.contains(5, "cooked"));
 
 	std::cout << "tests pass\n";
+}
+
+void test2() {
+	std::cout << "Test 2 \n";
+	SparseSetVec<std::string> s{};
+
+	s.insert(3, "hello");
+	s.insert(7, "world");
+
+	s.erase(4, "str");
+	assert(s.n == 2);
+	s.erase(4, "hello");
+	assert(s.n == 2);
+	s.erase(3, "hhello");
+	assert(s.n == 2);
+	s.erase(3, "hello");
+	assert(s.n == 1);
+
+	assert(s.dense[s.n] == 7);
+	assert(s.data[s.n] == "world");
+}
+
+// Tests
+int main() {
+	test1();
+	test2();
 }
 
 
