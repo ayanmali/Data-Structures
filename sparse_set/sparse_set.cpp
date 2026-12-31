@@ -28,7 +28,7 @@ struct SparseSet<size_t, U> {
 	}
 
 	void erase(size_t k) {
-		if (n < 1) return;
+		if (n < 1 || !contains(k)) return;
 		size_t end = dense[n-1];
 		size_t i = sparse[k];
 		dense[sparse[k]] = end;
@@ -74,12 +74,8 @@ struct SparseSet {
 		++n;
 	}
 
-	bool contains(size_t k, const K& key) {
-		return k < U && sparse[k] < n && dense[sparse[k]] == k && data[sparse[k]] == key;
-	}
-
-	bool contains(size_t k, const K& key, auto&& eq) {
-		return k < U && sparse[k] < n && dense[sparse[k]] == k && eq(data[sparse[k]], key);
+	bool contains(size_t k) {
+		return k < U && sparse[k] < n && dense[sparse[k]] == k;
 	}
 
 	std::optional<K&> get(size_t k) {
@@ -94,7 +90,7 @@ struct SparseSet {
 	}
 
 	void erase(size_t k) {
-		if (n < 1) return;
+		if (n < 1 || !contains(k)) return;
 		size_t dense_end = dense[n-1];
 		K& data_end = data[n-1];
 		size_t i = sparse[k];
@@ -126,14 +122,13 @@ struct SparseSet {
 	}
 };
 
-// Tests
-int main() {
-	std::cout << "Testing sparse set\n";
+void test1() {
+	std::cout << "Test 1\n";
 	SparseSet<std::string, 10> s{};
 
 	s.insert(1, "hello");
-	assert(s.contains(1, "hello"));
-	assert(!s.contains(2, "hello"));
+	assert(s.contains(1));
+	assert(!s.contains(2));
 	//
 	s.insert(9, "world");
 	s.insert(3, "string");
@@ -146,16 +141,38 @@ int main() {
 	std::cout << "Data:\n";
 	s.print_data();
 
-	assert(s.contains(3, "string"));
-	assert(s.contains(9, "world"));
-	assert(s.contains(7, "test"));
+	assert(s.contains(3));
+	assert(s.contains(9));
+	assert(s.contains(7));
 
 	s.insert(0, "c++");
-	assert(s.contains(0, "c++"));
+	assert(s.contains(0));
 
 	s.clear();
 	s.insert(5, "cooked");
-	assert(s.contains(5, "cooked"));
+	assert(s.contains(5));
 
 	std::cout << "tests pass\n";
+}
+
+void test2() {
+	std::cout << "Test 2\n";
+	SparseSet<std::string, 10> s{};
+
+	assert(!s.contains(2));
+	s.insert(2, "hello");
+	assert(s.contains(2));
+	assert(!s.contains(3));
+
+	s.insert(5, "world");
+	assert(s.contains(5));
+	s.erase(2);
+    assert(!s.contains(2));
+	std::cout << "Test 2 passed\n";
+}
+
+// Tests
+int main() {
+	test1();
+	test2();
 }
